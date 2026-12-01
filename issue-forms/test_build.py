@@ -50,6 +50,12 @@ class RenderTest(unittest.TestCase):
         self.assertEqual(body["os"]["validations"], {"required": True})
         self.assertEqual(files["bug_report.yml"]["body"][0]["type"], "markdown")
 
+    def test_checkbox_required_goes_to_each_option(self):
+        spec = build.resolve(CATALOG, {"fields": {"searched": {"required": True}}})
+        item = build.render_field("searched", spec["fields"]["searched"], "")
+        self.assertNotIn("validations", item)
+        self.assertTrue(all(o["required"] for o in item["attributes"]["options"]))
+
 
 if __name__ == "__main__":
     unittest.main()

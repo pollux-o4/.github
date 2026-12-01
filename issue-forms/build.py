@@ -75,8 +75,8 @@ def validate(spec: dict) -> None:
     for fid, f in fields.items():
         if f.get("type") not in FIELD_TYPES:
             raise FormError(f"{fid}: 알 수 없는 type {f.get('type')!r}")
-        if f["type"] == "dropdown" and not f.get("options"):
-            raise FormError(f"{fid}: dropdown에 options 필요")
+        if f["type"] in ("dropdown", "checkboxes") and not f.get("options"):
+            raise FormError(f"{fid}: {f['type']}에 options 필요")
     for name, form in spec["forms"].items():
         ids = form["fields"]
         unknown = [i for i in ids if i not in fields]
@@ -97,7 +97,9 @@ def render_field(fid: str, f: dict, suffix: str) -> dict:
     if not f.get("required"):
         attrs["label"] += suffix
     item = {"type": f["type"], "id": fid, "attributes": attrs}
-    if f.get("required"):
+    if f["type"] == "checkboxes":  # GitHub은 체크박스 필수 여부를 항목별로 받는다
+        attrs["options"] = [{**o, "required": True} if f.get("required") else o for o in f["options"]]
+    elif f.get("required"):
         item["validations"] = {"required": True}
     return item
 

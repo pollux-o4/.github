@@ -34,6 +34,15 @@ fields:
     type: textarea
     label: 이렇게 되면 좋겠어요
     placeholder: 예) 마지막 설정을 기억해 주면 좋겠어요.
+  alternatives:
+    type: textarea
+    label: 생각해 본 다른 방법
+    placeholder: 예) 다른 앱에서는 이렇게 하고 있어요.
+  searched:
+    type: checkboxes
+    label: 확인
+    options:
+      - label: 비슷한 글이 이미 있는지 찾아봤어요.
 
 forms:
   bug_report:
@@ -51,7 +60,7 @@ forms:
     title: "[제안] "
     labels: [enhancement]
     intro: 어떤 아이디어든 환영해요. 짧게 적어 주셔도 괜찮아요.
-    fields: [problem, wish, screenshots]
+    fields: [problem, wish, alternatives, screenshots, searched]
 
 config:
   blank_issues_enabled: true
