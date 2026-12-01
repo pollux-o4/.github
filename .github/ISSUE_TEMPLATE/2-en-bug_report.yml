@@ -1,0 +1,48 @@
+# 생성 파일: 직접 고치지 말고 issue-forms 원본을 고친 뒤 build.py를 실행하세요.
+name: 😵 Something's broken
+description: It froze, didn't save, or behaved strangely
+title: '[Bug] '
+labels:
+- bug
+- triage
+body:
+- type: markdown
+  attributes:
+    value: 'Thanks for letting us know! Share whatever you know — that''s enough.
+
+      ⚠️ This post is **public.** Please leave out personal information.
+
+      '
+- type: textarea
+  id: what-happened
+  attributes:
+    label: What happened?
+    placeholder: e.g. I clicked Save and nothing happened.
+  validations:
+    required: true
+- type: dropdown
+  id: os
+  attributes:
+    label: Your computer
+    options:
+    - Windows
+    - macOS
+    - Linux
+    - Not sure
+  validations:
+    required: true
+- type: textarea
+  id: steps
+  attributes:
+    label: How did it happen? (optional)
+    placeholder: e.g. Open the app → New → Save
+- type: textarea
+  id: screenshots
+  attributes:
+    label: Screenshots (optional)
+    description: Drag images into this box to attach them. Please hide personal information.
+- type: input
+  id: version
+  attributes:
+    label: App version (optional)
+    description: You can find it in the app's About menu. Leave it blank if you're not sure.

@@ -43,18 +43,45 @@ class ValidateTest(unittest.TestCase):
 
 
 class RenderTest(unittest.TestCase):
-    def test_optional_label_suffix_and_required_flag(self):
-        files = build.render(build.resolve(CATALOG, None))
-        body = {b.get("id"): b for b in files["bug_report.yml"]["body"]}
-        self.assertTrue(body["steps"]["attributes"]["label"].endswith("(선택)"))
-        self.assertEqual(body["os"]["validations"], {"required": True})
-        self.assertEqual(files["bug_report.yml"]["body"][0]["type"], "markdown")
+    def setUp(self):
+        self.out = build.render(build.resolve(CATALOG, None))
+
+    def body(self, name):
+        return {b.get("id"): b for b in self.out["issue"][name]["body"]}
+
+    def test_one_issue_form_per_locale_in_locale_order(self):
+        names = sorted(self.out["issue"])
+        self.assertEqual(names, ["1-ko-bug_report.yml", "1-ko-feature_request.yml",
+                                 "2-en-bug_report.yml", "2-en-feature_request.yml", "config.yml"])
+
+    def test_each_issue_form_is_single_language(self):
+        ko, en = self.body("1-ko-bug_report.yml"), self.body("2-en-bug_report.yml")
+        self.assertEqual(ko["steps"]["attributes"]["label"], "어떻게 하다가 생겼나요? (선택)")
+        self.assertEqual(en["steps"]["attributes"]["label"], "How did it happen? (optional)")
+        self.assertIn("Not sure", en["os"]["attributes"]["options"])
+        self.assertEqual(ko["os"]["validations"], {"required": True})
+
+    def test_discussion_form_is_bilingual(self):
+        q = {b.get("id"): b for b in self.out["discussion"]["q-a.yml"]["body"]}
+        self.assertEqual(q["tried"]["attributes"]["label"], "지금까지 해 본 것 / What you've tried so far (선택 / optional)")
+        self.assertNotIn("name", self.out["discussion"]["q-a.yml"])
 
     def test_checkbox_required_goes_to_each_option(self):
-        spec = build.resolve(CATALOG, {"fields": {"searched": {"required": True}}})
-        item = build.render_field("searched", spec["fields"]["searched"], "")
+        spec = build.localized(build.resolve(CATALOG, {"fields": {"searched": {"required": True}}}), "ko")
+        item = build.render_field("searched", spec["fields"]["searched"], "선택")
         self.assertNotIn("validations", item)
         self.assertTrue(all(o["required"] for o in item["attributes"]["options"]))
+
+
+class LocaleTest(unittest.TestCase):
+    def test_missing_translation_fails(self):
+        spec = build.resolve(CATALOG, {"fields": {"x": {"type": "input", "label": {"ko": "엑스"}}}})
+        with self.assertRaises(build.FormError):
+            build.validate(spec)
+
+    def test_overlay_can_patch_discussions(self):
+        spec = build.resolve(CATALOG, {"discussions": {"q-a": {"remove": ["version"]}}})
+        self.assertEqual(spec["discussions"]["q-a"]["fields"], ["question", "tried"])
 
 
 if __name__ == "__main__":

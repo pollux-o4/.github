@@ -4,9 +4,10 @@
 
 ## 이슈 폼
 
-- 원본: `issue-forms/catalog.yml` (질문 정의 + 폼 조합). `.github/ISSUE_TEMPLATE/`은 생성물이다.
+- 원본: `issue-forms/catalog.yml` (질문 정의 + 폼 조합, 문구는 `{ko, en}`). `.github/ISSUE_TEMPLATE/`은 생성물이다.
+- 언어: 이슈 폼은 언어마다 한 벌(`1-ko-*`, `2-en-*`)로 생성돼 선택 화면에서 언어·용도를 한 번에 고른다. 토론 폼(Discussions 카테고리별 한 파일)은 두 언어를 함께 적는다.
 - 생성: `python3 issue-forms/build.py` · 검사: `--check` · 테스트: `python3 -m unittest discover -s issue-forms`
-- 검증 규칙: 폼당 질문 5개 이하, 필수 질문 먼저, 선택 질문 라벨에 "(선택)" 자동 표기.
+- 검증 규칙: 폼당 질문 5개 이하, 필수 질문 먼저, 번역 누락 금지, 선택 질문 라벨에 "(선택)"·"(optional)" 자동 표기.
 
 ### 프로젝트 전용 폼
 
@@ -15,14 +16,19 @@ GitHub은 저장소에 `ISSUE_TEMPLATE/`이 있으면 이곳 폼을 통째로 �
 ```yaml
 # <프로젝트>/.github/issue-forms.yml
 fields:
-  data-loss: {type: dropdown, label: 데이터가 사라졌나요?, options: [아니요, 네], required: true}
+  data-loss:
+    type: dropdown
+    label: {ko: "데이터가 사라졌나요?", en: "Did you lose any data?"}
+    options: [{ko: "아니요", en: "No"}, {ko: "네", en: "Yes"}]
+    required: true
 forms:
   bug_report:
     insert_after: {what-happened: [data-loss]}   # remove: [<id>] 로 빼기
 ```
 
 ```bash
-python3 <이 저장소>/issue-forms/build.py --overlay .github/issue-forms.yml --out .github/ISSUE_TEMPLATE
+python3 <이 저장소>/issue-forms/build.py --overlay .github/issue-forms.yml --out .github/ISSUE_TEMPLATE \
+  --discussion-out .github/DISCUSSION_TEMPLATE   # Discussions를 쓰는 저장소만
 ```
 
 프로젝트 CI에서 이 저장소를 받아 `--check`를 돌리면 공용 원본이 바뀌었을 때 재생성 누락을 잡는다.

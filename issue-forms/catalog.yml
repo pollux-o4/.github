@@ -1,70 +1,115 @@
-# 이슈 폼의 단일 원본(SSoT). 질문은 fields에 한 번만 정의하고 forms에서 id로 조합한다.
+# 이슈·토론 폼의 단일 원본(SSoT). 질문은 fields에 한 번만 정의하고 forms/discussions에서 id로 조합한다.
+# 문구는 {ko, en}으로 적는다. 이슈 폼은 언어별로 따로 생성하고, 토론 폼은 카테고리당 한 파일이라 두 언어를 함께 적는다.
 # 프로젝트는 자기 저장소의 .github/issue-forms.yml(오버레이)로 질문을 더하거나 바꾼다.
-# 수정 후: python3 issue-forms/build.py  (생성물 .github/ISSUE_TEMPLATE/ 는 직접 고치지 않는다)
+# 수정 후: python3 issue-forms/build.py  (생성물은 직접 고치지 않는다)
+
+rules:
+  locales: [ko, en]           # 첫 언어가 선택 화면 맨 위에 온다
+  max_questions: 5            # 작업 기억 한계(Cowan 4±1)
+  optional_marker: {ko: "선택", en: "optional"}   # 선택 질문 라벨 끝에 "(…)"로 붙는다
+  bilingual_separator: " / "
 
 fields:
   what-happened:
     type: textarea
-    label: 무슨 일이 있었나요?
-    placeholder: 예) 저장 버튼을 눌렀는데 아무 반응이 없어요.
+    label: {ko: "무슨 일이 있었나요?", en: "What happened?"}
+    placeholder:
+      ko: 예) 저장 버튼을 눌렀는데 아무 반응이 없어요.
+      en: e.g. I clicked Save and nothing happened.
     required: true
   steps:
     type: textarea
-    label: 어떻게 하다가 생겼나요?
-    placeholder: 예) 앱 열기 → 새로 만들기 → 저장
+    label: {ko: "어떻게 하다가 생겼나요?", en: "How did it happen?"}
+    placeholder: {ko: "예) 앱 열기 → 새로 만들기 → 저장", en: "e.g. Open the app → New → Save"}
   screenshots:
     type: textarea
-    label: 화면 캡처
-    description: 이미지를 이 칸에 끌어다 놓으면 첨부돼요. 개인 정보는 가려 주세요.
+    label: {ko: "화면 캡처", en: "Screenshots"}
+    description:
+      ko: 이미지를 이 칸에 끌어다 놓으면 첨부돼요. 개인 정보는 가려 주세요.
+      en: Drag images into this box to attach them. Please hide personal information.
   os:
     type: dropdown
-    label: 사용 중인 컴퓨터
-    options: [Windows, macOS, Linux, 잘 모르겠어요]
+    label: {ko: "사용 중인 컴퓨터", en: "Your computer"}
+    options:
+      - Windows
+      - macOS
+      - Linux
+      - {ko: 잘 모르겠어요, en: Not sure}
     required: true
   version:
     type: input
-    label: 앱 버전
-    description: 앱의 '정보' 메뉴에서 볼 수 있어요. 모르면 비워 두셔도 돼요.
+    label: {ko: "앱 버전", en: "App version"}
+    description:
+      ko: 앱의 '정보' 메뉴에서 볼 수 있어요. 모르면 비워 두셔도 돼요.
+      en: You can find it in the app's About menu. Leave it blank if you're not sure.
   problem:
     type: textarea
-    label: 어떤 점이 불편하세요?
-    placeholder: 예) 매번 같은 설정을 다시 해야 해서 번거로워요.
+    label: {ko: "어떤 점이 불편하세요?", en: "What's getting in your way?"}
+    placeholder:
+      ko: 예) 매번 같은 설정을 다시 해야 해서 번거로워요.
+      en: e.g. I have to set the same options again every time.
     required: true
   wish:
     type: textarea
-    label: 이렇게 되면 좋겠어요
-    placeholder: 예) 마지막 설정을 기억해 주면 좋겠어요.
+    label: {ko: "이렇게 되면 좋겠어요", en: "What would you like instead?"}
+    placeholder:
+      ko: 예) 마지막 설정을 기억해 주면 좋겠어요.
+      en: e.g. It would be great if it remembered my last settings.
   alternatives:
     type: textarea
-    label: 생각해 본 다른 방법
-    placeholder: 예) 다른 앱에서는 이렇게 하고 있어요.
+    label: {ko: "생각해 본 다른 방법", en: "Other ideas you've considered"}
+    placeholder: {ko: "예) 다른 앱에서는 이렇게 하고 있어요.", en: "e.g. Another app handles it like this."}
   searched:
     type: checkboxes
-    label: 확인
+    label: {ko: "확인", en: "Check"}
     options:
-      - label: 비슷한 글이 이미 있는지 찾아봤어요.
+      - label: {ko: "비슷한 글이 이미 있는지 찾아봤어요.", en: "I looked for a similar post first."}
+  question:
+    type: textarea
+    label: {ko: "무엇이 궁금하세요?", en: "What would you like to know?"}
+    placeholder: {ko: "예) 설정을 다른 컴퓨터로 옮기려면 어떻게 하나요?", en: "e.g. How do I move my settings to another computer?"}
+    required: true
+  tried:
+    type: textarea
+    label: {ko: "지금까지 해 본 것", en: "What you've tried so far"}
 
+# 이슈 폼: 언어마다 한 벌씩 생성된다(선택 화면에서 언어·용도를 한 번에 고른다).
 forms:
   bug_report:
-    name: 😵 안 돼요 / 이상해요
-    description: 멈추거나, 저장이 안 되거나, 이상하게 동작할 때
-    title: "[문제] "
+    name: {ko: "😵 안 돼요 / 이상해요", en: "😵 Something's broken"}
+    description:
+      ko: 멈추거나, 저장이 안 되거나, 이상하게 동작할 때
+      en: It froze, didn't save, or behaved strangely
+    title: {ko: "[문제] ", en: "[Bug] "}
     labels: [bug, triage]
-    intro: |
-      알려 주셔서 고맙습니다! 아는 만큼만 적어 주셔도 괜찮아요.
-      ⚠️ 이 글은 **누구나 볼 수 있어요.** 개인 정보는 빼고 적어 주세요.
+    intro:
+      ko: |
+        알려 주셔서 고맙습니다! 아는 만큼만 적어 주셔도 괜찮아요.
+        ⚠️ 이 글은 **누구나 볼 수 있어요.** 개인 정보는 빼고 적어 주세요.
+      en: |
+        Thanks for letting us know! Share whatever you know — that's enough.
+        ⚠️ This post is **public.** Please leave out personal information.
     fields: [what-happened, os, steps, screenshots, version]
   feature_request:
-    name: 💡 이랬으면 좋겠어요
-    description: 새 기능이나 더 편해졌으면 하는 점
-    title: "[제안] "
+    name: {ko: "💡 이랬으면 좋겠어요", en: "💡 I have an idea"}
+    description:
+      ko: 새 기능이나 더 편해졌으면 하는 점
+      en: A new feature or something that could be easier
+    title: {ko: "[제안] ", en: "[Idea] "}
     labels: [enhancement]
-    intro: 어떤 아이디어든 환영해요. 짧게 적어 주셔도 괜찮아요.
+    intro:
+      ko: 어떤 아이디어든 환영해요. 짧게 적어 주셔도 괜찮아요.
+      en: Every idea is welcome. A short note is fine.
     fields: [problem, wish, alternatives, screenshots, searched]
+
+# 토론 폼: Discussions 카테고리 slug별 한 파일. --discussion-out을 줄 때만 생성한다.
+discussions:
+  q-a:
+    title: "[Q&A] "
+    intro:
+      ko: 궁금한 점을 편하게 물어봐 주세요.
+      en: Feel free to ask anything.
+    fields: [question, tried, version]
 
 config:
   blank_issues_enabled: true
-
-rules:
-  max_questions: 5          # 작업 기억 한계(Cowan 4±1)
-  optional_suffix: " (선택)"

@@ -1,0 +1,38 @@
+# 생성 파일: 직접 고치지 말고 issue-forms 원본을 고친 뒤 build.py를 실행하세요.
+name: 💡 I have an idea
+description: A new feature or something that could be easier
+title: '[Idea] '
+labels:
+- enhancement
+body:
+- type: markdown
+  attributes:
+    value: Every idea is welcome. A short note is fine.
+- type: textarea
+  id: problem
+  attributes:
+    label: What's getting in your way?
+    placeholder: e.g. I have to set the same options again every time.
+  validations:
+    required: true
+- type: textarea
+  id: wish
+  attributes:
+    label: What would you like instead? (optional)
+    placeholder: e.g. It would be great if it remembered my last settings.
+- type: textarea
+  id: alternatives
+  attributes:
+    label: Other ideas you've considered (optional)
+    placeholder: e.g. Another app handles it like this.
+- type: textarea
+  id: screenshots
+  attributes:
+    label: Screenshots (optional)
+    description: Drag images into this box to attach them. Please hide personal information.
+- type: checkboxes
+  id: searched
+  attributes:
+    label: Check (optional)
+    options:
+    - label: I looked for a similar post first.
