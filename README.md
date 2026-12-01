@@ -35,4 +35,17 @@ output:                                          # 필수. 생성 위치는 여�
 python3 <이 저장소>/issue-forms/build.py --overlay .github/issue-forms.yml   # 프로젝트 루트에서 실행
 ```
 
-프로젝트 CI에서 이 저장소를 받아 `--check`를 돌리면 공용 원본이 바뀌었을 때 재생성 누락을 잡는다.
+프로젝트 CI는 재사용 워크플로를 호출한다. 공용 원본이 바뀌면 주간 실행에서 재생성 누락을 잡는다.
+
+```yaml
+# <프로젝트>/.github/workflows/issue-forms.yml
+name: issue-forms
+on:
+  push: {paths: [".github/issue-forms.yml", ".github/ISSUE_TEMPLATE/**", ".github/DISCUSSION_TEMPLATE/**"]}
+  pull_request: {paths: [".github/issue-forms.yml", ".github/ISSUE_TEMPLATE/**", ".github/DISCUSSION_TEMPLATE/**"]}
+  schedule: [{cron: "0 0 * * 1"}]
+  workflow_dispatch:
+jobs:
+  check:
+    uses: pollux-o4/.github/.github/workflows/issue-forms-check.yml@main
+```

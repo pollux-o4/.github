@@ -1,0 +1,26 @@
+name: issue-forms-check
+# 재사용 워크플로: 프로젝트 CI에서 `uses: pollux-o4/.github/.github/workflows/issue-forms-check.yml@main`로 호출한다.
+# 프로젝트 생성물이 공용 원본(main) + 오버레이와 일치하는지 검사한다.
+on:
+  workflow_call:
+    inputs:
+      overlay:
+        description: 프로젝트 오버레이 경로(저장소 루트 기준)
+        type: string
+        default: .github/issue-forms.yml
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: pollux-o4/.github
+          ref: main
+          path: .issue-forms-shared
+      - run: pip install pyyaml==6.0.2
+      - run: python3 .issue-forms-shared/issue-forms/build.py --overlay "${{ inputs.overlay }}" --check
