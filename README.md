@@ -24,11 +24,15 @@ fields:
 forms:
   bug_report:
     insert_after: {what-happened: [data-loss]}   # remove: [<id>] 로 빼기
+output:                                          # 필수. 생성 위치는 여기에만 적는다
+  issues: .github/ISSUE_TEMPLATE
+  discussions: .github/DISCUSSION_TEMPLATE       # Discussions를 쓰는 저장소만
 ```
 
+병합 규칙: 딕셔너리는 깊은 병합, 리스트(`contact_links`, `options` 등)는 공용 값과 합치지 않고 통째로 교체한다.
+
 ```bash
-python3 <이 저장소>/issue-forms/build.py --overlay .github/issue-forms.yml --out .github/ISSUE_TEMPLATE \
-  --discussion-out .github/DISCUSSION_TEMPLATE   # Discussions를 쓰는 저장소만
+python3 <이 저장소>/issue-forms/build.py --overlay .github/issue-forms.yml   # 프로젝트 루트에서 실행
 ```
 
 프로젝트 CI에서 이 저장소를 받아 `--check`를 돌리면 공용 원본이 바뀌었을 때 재생성 누락을 잡는다.

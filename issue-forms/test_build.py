@@ -47,10 +47,10 @@ class RenderTest(unittest.TestCase):
         self.out = build.render(build.resolve(CATALOG, None))
 
     def body(self, name):
-        return {b.get("id"): b for b in self.out["issue"][name]["body"]}
+        return {b.get("id"): b for b in self.out["issues"][name]["body"]}
 
     def test_one_issue_form_per_locale_in_locale_order(self):
-        names = sorted(self.out["issue"])
+        names = sorted(self.out["issues"])
         self.assertEqual(names, ["1-ko-bug_report.yml", "1-ko-feature_request.yml",
                                  "2-en-bug_report.yml", "2-en-feature_request.yml", "config.yml"])
 
@@ -62,15 +62,28 @@ class RenderTest(unittest.TestCase):
         self.assertEqual(ko["os"]["validations"], {"required": True})
 
     def test_discussion_form_is_bilingual(self):
-        q = {b.get("id"): b for b in self.out["discussion"]["q-a.yml"]["body"]}
+        q = {b.get("id"): b for b in self.out["discussions"]["q-a.yml"]["body"]}
         self.assertEqual(q["tried"]["attributes"]["label"], "지금까지 해 본 것 / What you've tried so far (선택 / optional)")
-        self.assertNotIn("name", self.out["discussion"]["q-a.yml"])
+        self.assertNotIn("name", self.out["discussions"]["q-a.yml"])
 
     def test_checkbox_required_goes_to_each_option(self):
         spec = build.localized(build.resolve(CATALOG, {"fields": {"searched": {"required": True}}}), "ko")
         item = build.render_field("searched", spec["fields"]["searched"], "선택")
         self.assertNotIn("validations", item)
         self.assertTrue(all(o["required"] for o in item["attributes"]["options"]))
+
+
+class OutputTest(unittest.TestCase):
+    def test_shared_output_is_relative_to_shared_repo(self):
+        self.assertEqual(build.outputs(CATALOG, None), {"issues": build.HERE.parent / ".github/ISSUE_TEMPLATE"})
+
+    def test_overlay_output_is_relative_to_cwd_and_not_inherited(self):
+        dirs = build.outputs(CATALOG, {"output": {"issues": "a", "discussions": "b"}})
+        self.assertEqual(dirs, {"issues": build.Path.cwd() / "a", "discussions": build.Path.cwd() / "b"})
+
+    def test_overlay_without_output_fails(self):
+        with self.assertRaises(build.FormError):
+            build.outputs(CATALOG, {"fields": {}})
 
 
 class LocaleTest(unittest.TestCase):

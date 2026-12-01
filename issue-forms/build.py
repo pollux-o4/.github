@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """이슈·토론 폼 생성기: catalog(+ 프로젝트 오버레이) → 병합 → 검증 → 언어별 렌더링 → 동기화.
 
-    python3 build.py                                   # 공용 기본 폼 생성
-    python3 build.py --overlay .github/issue-forms.yml --out .github/ISSUE_TEMPLATE \\
-                     --discussion-out .github/DISCUSSION_TEMPLATE
+    python3 build.py                                   # 공용 기본 폼 생성(catalog의 output)
+    python3 build.py --overlay .github/issue-forms.yml # 프로젝트 폼 생성(오버레이의 output, 현재 폴더 기준)
     python3 build.py ... --check                       # 생성물이 원본과 어긋나면 실패
 
 오버레이 문법(전부 선택):
     fields: {<id>: <질문>}                         질문 추가·덮어쓰기(딕셔너리는 깊은 병합)
     forms | discussions: {<이름>: {insert_after: {<기준 id>: [<id>...]}, remove: [<id>...], ...}}
     config: {...}
+    output: {issues: <폴더>, discussions: <폴더>}   필수. discussions는 Discussions를 쓸 때만
+딕셔너리는 깊은 병합, 리스트(contact_links·options 등)는 통째로 교체된다.
 문구는 문자열 또는 {<언어>: 문자열}. 이슈 폼은 언어마다 한 파일, 토론 폼은 언어를 함께 적은 한 파일이 된다.
 """
 from __future__ import annotations
@@ -23,7 +24,6 @@ import yaml
 
 HERE = Path(__file__).resolve().parent
 CATALOG = HERE / "catalog.yml"
-DEFAULT_OUT = HERE.parent / ".github" / "ISSUE_TEMPLATE"
 HEADER = "# 생성 파일: 직접 고치지 말고 issue-forms 원본을 고친 뒤 build.py를 실행하세요.\n"
 FIELD_TYPES = {"textarea", "input", "dropdown", "checkboxes"}
 FORM_SECTIONS = ("forms", "discussions")
@@ -69,9 +69,20 @@ def merge_form(name: str, base: dict, form_over: dict) -> dict:
     return merged
 
 
+def outputs(catalog: dict, overlay: dict | None) -> dict[str, Path]:
+    """출력 폴더: 선언한 파일의 저장소 기준. 오버레이는 공용 출력을 물려받지 않는다(공용 저장소에 쓰는 사고 방지)."""
+    if overlay is None:
+        declared, root = catalog["output"], HERE.parent
+    elif overlay.get("output", {}).get("issues"):
+        declared, root = overlay["output"], Path.cwd()
+    else:
+        raise FormError("오버레이에 output.issues 필요")
+    return {kind: root / path for kind, path in declared.items()}
+
+
 def resolve(catalog: dict, overlay: dict | None) -> dict:
     overlay = overlay or {}
-    spec = deep_merge(catalog, {k: v for k, v in overlay.items() if k not in FORM_SECTIONS})
+    spec = deep_merge(catalog, {k: v for k, v in overlay.items() if k not in (*FORM_SECTIONS, "output")})
     for section in FORM_SECTIONS:
         spec.setdefault(section, {})
         for name, form_over in (overlay.get(section) or {}).items():
@@ -158,7 +169,7 @@ def render(spec: dict) -> dict[str, dict[str, dict]]:
     both = localized(spec, None)
     issues["config.yml"] = both["config"]
     discussions = {f"{slug}.yml": render_form(form, both, DISCUSSION_META) for slug, form in both["discussions"].items()}
-    return {"issue": issues, "discussion": discussions}
+    return {"issues": issues, "discussions": discussions}
 
 
 def dump(doc: dict) -> str:
@@ -188,20 +199,18 @@ def load(path: Path) -> dict:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--overlay", type=Path)
-    ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
-    ap.add_argument("--discussion-out", type=Path, help="Discussions를 쓰는 저장소만 지정")
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args(argv)
+    catalog, overlay = load(CATALOG), load(args.overlay) if args.overlay else None
     try:
-        spec = resolve(load(CATALOG), load(args.overlay) if args.overlay else None)
+        dirs = outputs(catalog, overlay)
+        spec = resolve(catalog, overlay)
         validate(spec)
         rendered = render(spec)
     except FormError as e:
         print(f"이슈 폼 오류: {e}", file=sys.stderr)
         return 1
-    targets = [(rendered["issue"], args.out)]
-    if args.discussion_out:
-        targets.append((rendered["discussion"], args.discussion_out))
+    targets = [(rendered[kind], out) for kind, out in dirs.items()]
     drift = [f"{out}/{n}" for files, out in targets for n in sync(files, out, args.check)]
     if args.check and drift:
         print(f"폼이 원본과 다름: {drift} → build.py를 실행하세요.", file=sys.stderr)

@@ -102,7 +102,7 @@ forms:
       en: Every idea is welcome. A short note is fine.
     fields: [problem, wish, alternatives, screenshots, searched]
 
-# 토론 폼: Discussions 카테고리 slug별 한 파일. --discussion-out을 줄 때만 생성한다.
+# 토론 폼: Discussions 카테고리 slug별 한 파일. output.discussions를 선언한 저장소만 생성한다.
 discussions:
   q-a:
     title: "[Q&A] "
@@ -113,3 +113,7 @@ discussions:
 
 config:
   blank_issues_enabled: true
+
+# 생성 위치(이 저장소 기준). 프로젝트 오버레이는 자기 output을 반드시 선언한다.
+output:
+  issues: .github/ISSUE_TEMPLATE
