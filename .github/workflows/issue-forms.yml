@@ -2,14 +2,14 @@ name: issue-forms
 on:
   push:
     paths: ["issue-forms/**", ".github/ISSUE_TEMPLATE/**"]
-  pull_request:
-    paths: ["issue-forms/**", ".github/ISSUE_TEMPLATE/**"]
+  pull_request:   # 경로 필터 없음: 필수 상태 체크라 모든 PR에서 결과를 보고해야 한다
 
 permissions:
   contents: read
 
 jobs:
   check:
+    name: 이슈 폼 검사
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
