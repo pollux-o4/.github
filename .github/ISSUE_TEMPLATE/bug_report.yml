@@ -1,0 +1,48 @@
+# 생성 파일: 직접 고치지 말고 issue-forms 원본을 고친 뒤 build.py를 실행하세요.
+name: 😵 안 돼요 / 이상해요
+description: 멈추거나, 저장이 안 되거나, 이상하게 동작할 때
+title: '[문제] '
+labels:
+- bug
+- triage
+body:
+- type: markdown
+  attributes:
+    value: '알려 주셔서 고맙습니다! 아는 만큼만 적어 주셔도 괜찮아요.
+
+      ⚠️ 이 글은 **누구나 볼 수 있어요.** 개인 정보는 빼고 적어 주세요.
+
+      '
+- type: textarea
+  id: what-happened
+  attributes:
+    label: 무슨 일이 있었나요?
+    placeholder: 예) 저장 버튼을 눌렀는데 아무 반응이 없어요.
+  validations:
+    required: true
+- type: dropdown
+  id: os
+  attributes:
+    label: 사용 중인 컴퓨터
+    options:
+    - Windows
+    - macOS
+    - Linux
+    - 잘 모르겠어요
+  validations:
+    required: true
+- type: textarea
+  id: steps
+  attributes:
+    label: 어떻게 하다가 생겼나요? (선택)
+    placeholder: 예) 앱 열기 → 새로 만들기 → 저장
+- type: textarea
+  id: screenshots
+  attributes:
+    label: 화면 캡처 (선택)
+    description: 이미지를 이 칸에 끌어다 놓으면 첨부돼요. 개인 정보는 가려 주세요.
+- type: input
+  id: version
+  attributes:
+    label: 앱 버전 (선택)
+    description: 앱의 '정보' 메뉴에서 볼 수 있어요. 모르면 비워 두셔도 돼요.

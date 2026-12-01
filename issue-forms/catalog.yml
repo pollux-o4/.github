@@ -1,0 +1,61 @@
+# 이슈 폼의 단일 원본(SSoT). 질문은 fields에 한 번만 정의하고 forms에서 id로 조합한다.
+# 프로젝트는 자기 저장소의 .github/issue-forms.yml(오버레이)로 질문을 더하거나 바꾼다.
+# 수정 후: python3 issue-forms/build.py  (생성물 .github/ISSUE_TEMPLATE/ 는 직접 고치지 않는다)
+
+fields:
+  what-happened:
+    type: textarea
+    label: 무슨 일이 있었나요?
+    placeholder: 예) 저장 버튼을 눌렀는데 아무 반응이 없어요.
+    required: true
+  steps:
+    type: textarea
+    label: 어떻게 하다가 생겼나요?
+    placeholder: 예) 앱 열기 → 새로 만들기 → 저장
+  screenshots:
+    type: textarea
+    label: 화면 캡처
+    description: 이미지를 이 칸에 끌어다 놓으면 첨부돼요. 개인 정보는 가려 주세요.
+  os:
+    type: dropdown
+    label: 사용 중인 컴퓨터
+    options: [Windows, macOS, Linux, 잘 모르겠어요]
+    required: true
+  version:
+    type: input
+    label: 앱 버전
+    description: 앱의 '정보' 메뉴에서 볼 수 있어요. 모르면 비워 두셔도 돼요.
+  problem:
+    type: textarea
+    label: 어떤 점이 불편하세요?
+    placeholder: 예) 매번 같은 설정을 다시 해야 해서 번거로워요.
+    required: true
+  wish:
+    type: textarea
+    label: 이렇게 되면 좋겠어요
+    placeholder: 예) 마지막 설정을 기억해 주면 좋겠어요.
+
+forms:
+  bug_report:
+    name: 😵 안 돼요 / 이상해요
+    description: 멈추거나, 저장이 안 되거나, 이상하게 동작할 때
+    title: "[문제] "
+    labels: [bug, triage]
+    intro: |
+      알려 주셔서 고맙습니다! 아는 만큼만 적어 주셔도 괜찮아요.
+      ⚠️ 이 글은 **누구나 볼 수 있어요.** 개인 정보는 빼고 적어 주세요.
+    fields: [what-happened, os, steps, screenshots, version]
+  feature_request:
+    name: 💡 이랬으면 좋겠어요
+    description: 새 기능이나 더 편해졌으면 하는 점
+    title: "[제안] "
+    labels: [enhancement]
+    intro: 어떤 아이디어든 환영해요. 짧게 적어 주셔도 괜찮아요.
+    fields: [problem, wish, screenshots]
+
+config:
+  blank_issues_enabled: true
+
+rules:
+  max_questions: 5          # 작업 기억 한계(Cowan 4±1)
+  optional_suffix: " (선택)"

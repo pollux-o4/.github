@@ -1,0 +1,27 @@
+# 생성 파일: 직접 고치지 말고 issue-forms 원본을 고친 뒤 build.py를 실행하세요.
+name: 💡 이랬으면 좋겠어요
+description: 새 기능이나 더 편해졌으면 하는 점
+title: '[제안] '
+labels:
+- enhancement
+body:
+- type: markdown
+  attributes:
+    value: 어떤 아이디어든 환영해요. 짧게 적어 주셔도 괜찮아요.
+- type: textarea
+  id: problem
+  attributes:
+    label: 어떤 점이 불편하세요?
+    placeholder: 예) 매번 같은 설정을 다시 해야 해서 번거로워요.
+  validations:
+    required: true
+- type: textarea
+  id: wish
+  attributes:
+    label: 이렇게 되면 좋겠어요 (선택)
+    placeholder: 예) 마지막 설정을 기억해 주면 좋겠어요.
+- type: textarea
+  id: screenshots
+  attributes:
+    label: 화면 캡처 (선택)
+    description: 이미지를 이 칸에 끌어다 놓으면 첨부돼요. 개인 정보는 가려 주세요.
