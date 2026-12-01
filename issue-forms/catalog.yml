@@ -35,7 +35,6 @@ fields:
       - macOS
       - Linux
       - {ko: 잘 모르겠어요, en: Not sure}
-    required: true
   version:
     type: input
     label: {ko: "앱 버전", en: "App version"}
@@ -81,7 +80,7 @@ forms:
       ko: 멈추거나, 저장이 안 되거나, 이상하게 동작할 때
       en: It froze, didn't save, or behaved strangely
     title: {ko: "[문제] ", en: "[Bug] "}
-    labels: [bug, triage]
+    labels: [bug]            # GitHub 기본 라벨만 쓴다(없는 라벨은 조용히 빠진다)
     intro:
       ko: |
         알려 주셔서 고맙습니다! 아는 만큼만 적어 주셔도 괜찮아요.

@@ -4,7 +4,6 @@ description: 멈추거나, 저장이 안 되거나, 이상하게 동작할 때
 title: '[문제] '
 labels:
 - bug
-- triage
 body:
 - type: markdown
   attributes:
@@ -23,14 +22,12 @@ body:
 - type: dropdown
   id: os
   attributes:
-    label: 사용 중인 컴퓨터
+    label: 사용 중인 컴퓨터 (선택)
     options:
     - Windows
     - macOS
     - Linux
     - 잘 모르겠어요
-  validations:
-    required: true
 - type: textarea
   id: steps
   attributes:

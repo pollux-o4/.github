@@ -4,7 +4,6 @@ description: It froze, didn't save, or behaved strangely
 title: '[Bug] '
 labels:
 - bug
-- triage
 body:
 - type: markdown
   attributes:
@@ -23,14 +22,12 @@ body:
 - type: dropdown
   id: os
   attributes:
-    label: Your computer
+    label: Your computer (optional)
     options:
     - Windows
     - macOS
     - Linux
     - Not sure
-  validations:
-    required: true
 - type: textarea
   id: steps
   attributes:
