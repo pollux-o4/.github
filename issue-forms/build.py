@@ -124,6 +124,8 @@ def validate(spec: dict) -> None:
             raise FormError(f"{fid}: 알 수 없는 type {f.get('type')!r}")
         if f["type"] in ("dropdown", "checkboxes") and not f.get("options"):
             raise FormError(f"{fid}: {f['type']}에 options 필요")
+        if f["type"] == "dropdown" and f.get("required"):  # GitHub이 첫 항목을 미리 골라 미응답이 오답으로 접수된다
+            raise FormError(f"{fid}: dropdown은 필수로 둘 수 없다(첫 항목 자동 선택)")
     for section in FORM_SECTIONS:
         for name, form in spec[section].items():
             ids = form["fields"]

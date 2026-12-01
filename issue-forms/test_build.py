@@ -3,7 +3,7 @@ import unittest
 import build
 
 CATALOG = build.load(build.CATALOG)
-EXTRA = {"type": "dropdown", "label": "X", "options": ["a"], "required": True}
+EXTRA = {"type": "input", "label": "X", "required": True}
 
 
 class ResolveTest(unittest.TestCase):
@@ -38,6 +38,9 @@ class ValidateTest(unittest.TestCase):
     def test_required_before_optional(self):
         self.check({"fields": {"x": EXTRA}, "forms": {"feature_request": {"insert_after": {"screenshots": ["x"]}}}})
 
+    def test_required_dropdown_rejected(self):
+        self.check({"fields": {"os": {"required": True}}})
+
     def test_unknown_field(self):
         self.check({"forms": {"bug_report": {"insert_after": {"os": ["ghost"]}}}})
 
@@ -59,7 +62,7 @@ class RenderTest(unittest.TestCase):
         self.assertEqual(ko["steps"]["attributes"]["label"], "어떻게 하다가 생겼나요? (선택)")
         self.assertEqual(en["steps"]["attributes"]["label"], "How did it happen? (optional)")
         self.assertIn("Not sure", en["os"]["attributes"]["options"])
-        self.assertEqual(ko["os"]["validations"], {"required": True})
+        self.assertNotIn("validations", ko["os"])
 
     def test_discussion_form_is_bilingual(self):
         q = {b.get("id"): b for b in self.out["discussions"]["q-a.yml"]["body"]}
